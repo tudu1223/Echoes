@@ -1,0 +1,43 @@
+# Tuned from breakthrough_dual_best.yaml via fast LOO subset search
+alpha: 0.7
+knn_k: 10
+knn_dist: null
+replogle_fingerprints: reports/replogle_fingerprints_k50_r50.npz
+external_embedding_path: reports/external_gene_embedding.npz
+concat_external_embedding: true
+gears_predictions_path: reports/gears_predictions.npz
+
+confidence_tau: 0.4
+sign_mask_tau: 0.3
+sparsity_threshold: 0.0005
+sparsity_eps: 0.02
+sparsity_confidence_tau: 0.35
+fallback_lambda: 0.58
+amplify: 1.1
+auto_disable_gating_genes: true
+low_conf_ref_sign: true
+low_conf_min_abs: 0.007
+clip_pred: true
+clip_expand: 1.0
+
+direction_lock: true
+direction_lock_mode: mix
+direction_lock_mix_weight: 0.6
+force_lock_perts: ["HDAC4", "KAT2A", "METTL14", "METTL3", "NR4A1", "SIRT1", "SIRT2"]
+direction_lock_mode_perts: {"HDAC4": "ref", "SIRT2": "ref"}
+direction_prior_mode: ref
+direction_prior_strength: 0.2
+direction_prior_min_abs: 0.0
+direction_prior_perts: ["HDAC4", "SIRT2"]
+direction_prior_strength_perts: {"HDAC4": 0.3922, "SIRT2": 0.3947}
+gears_blend_low_conf: false
+gears_blend_weight: 0.0
+
+inductive_enabled: false
+
+replogle_transfer_enabled: true
+replogle_transfer_rank: 28
+replogle_transfer_alpha: 8.0
+replogle_transfer_min_train: 15
+replogle_transfer_blend: 0.38
+replogle_transfer_min_ref_cos: 0.0

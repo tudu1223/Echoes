@@ -1,0 +1,11 @@
+# Base configuration
+alpha: 0.7
+knn_k: 10
+knn_dist: pearson
+replogle_fingerprints: data/external/tier1/replogle_fingerprints.npz
+sparsity_threshold: 0.02
+confidence_tau: 0.55
+fallback_lambda: 0.6
+risk_tau_safe: 0.2
+risk_tau_vol: 0.8
+amplify: 1.1
