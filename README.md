@@ -1,143 +1,117 @@
 # Echoes Core (Cleaned)
 
-该目录已精简为“可持续冲榜”的核心子集，仅保留训练/推理/提交所需文件。
+Core training/inference subset for the Kaggle competition
+`Echoes of Silenced Genes`.
 
-## 目录结构
+This repository keeps only the files needed to:
+- run local validation (LOO),
+- generate competition submissions,
+- iterate on core modeling code and configs.
+
+## What Is Included
+
+Top-level layout:
 
 ```text
 Echoes/
-├── configs/                  # 核心配置
-├── data/                     # 数据加载与嵌入对齐代码
-├── metrics/                  # 评分函数
-├── models/                   # 扩散 / KNN / 迁移 / 集成模型
-├── train/                    # LOO 与训练管线
-├── submit/                   # 提交生成入口
-├── reports/                  # 运行所需核心中间产物
-├── submissions/              # 精选候选提交文件
-├── training_data_ground_truth_table.csv
-├── training_data_means.csv
-├── sample_submission.csv
-└── pert_ids_val.csv
+|- configs/                 # model and inference configs
+|- data/                    # data loading and embedding alignment
+|- metrics/                 # competition metric implementation
+|- models/                  # diffusion / knn / transfer / stacking blocks
+|- train/                   # LOO and training pipeline helpers
+|- submit/                  # submission generation entrypoint
+|- reports/                 # required precomputed artifacts
+|- submissions/             # generated submission csv files
+|- training_data_ground_truth_table.csv
+|- training_data_means.csv
+|- sample_submission.csv
+|- pert_ids_val.csv
 ```
 
-## 核心命令
+## Core Pipeline Summary
+
+Main inference path:
+1. Load training table and baseline vectors.
+2. Build graph and embedding artifacts in `train/pipeline.py`.
+3. Produce per-perturbation predictions using:
+   - diffusion prediction,
+   - KNN prediction,
+   - optional transfer/inductive components.
+4. Blend with stacker + confidence gating.
+5. Write final CSV under `submissions/`.
+
+Primary script:
+- `submit/predict.py`
+
+Primary tuned config:
+- `configs/breakthrough_dual_best_v2.yaml`
+
+## Quick Start
+
+Recommended environment:
+- Python 3.10+ (tested with Python 3.12)
+- `numpy`, `pandas`, `scipy`
+
+Install dependencies:
 
 ```bash
-# 生成提交（使用当前 tuned 配置）
+pip install numpy pandas scipy
+```
+
+Generate a submission:
+
+```bash
 python submit/predict.py configs/breakthrough_dual_best_v2.yaml
 ```
 
-输出文件会写入 `submissions/submit_breakthrough_dual_best_v2.csv`。
+Output file:
+- `submissions/submit_breakthrough_dual_best_v2.csv`
 
-## 当前保留的关键产物
+## Running LOO Evaluation
 
-- `reports/prior_edges.npy`
-- `reports/expression_mask.npy`
-- `reports/gene_expression.csv`
-- `reports/corr_mask.npy`
-- `reports/external_gene_embedding.npz`
-- `reports/gears_predictions.npz`
-- `reports/replogle_fingerprints.npz`
-- `reports/replogle_fingerprints_k50_r50.npz`
-- `reports/missing_pert_proxy.csv`
+`train/loo.py` exposes `run_loo(config: dict)`.
 
-## 说明
+Example:
 
-- 已删除历史大体积原始数据、实验日志、网格搜索产物、冗余提交与文档。
-- 当前版本以“核心可运行 + 低冗余 + 可继续迭代”为目标。
-│   ├── metrics/
-│   ├── training/
-│   └── utils/
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── external/
-├── experiments/
-├── reports/
-├── submissions/
-├── tests/
-├── config/
-├── cache/
-└── [training data files]
+```python
+from train.loo import run_loo
+
+cfg = {
+    "alpha": 0.7,
+    "knn_k": 10,
+    "report_path": "reports/loo_scores.csv",
+}
+
+result = run_loo(cfg)
+print(result)
 ```
 
----
+## Notes On Data And Artifacts
 
-## 🎯 Success Metrics
+This cleaned core intentionally keeps several large artifacts in `reports/`,
+for example:
+- `corr_mask.npy`
+- `replogle_fingerprints*.npz`
+- `external_gene_embedding.npz`
+- `gears_predictions.npz`
 
-### Minimum Success
-- LOU score > 1.1 (10% improvement over baseline)
-- Public leaderboard: Top 25%
+These are required by the current pipeline and configs.
 
-### Target Success
-- LOO score > 1.2 (20% improvement over baseline)
-- Public leaderboard: Top 10%
+## Git LFS Requirement
 
-### Stretch Goal
-- LOO score > 1.5 (50% improvement over baseline)
-- Public leaderboard: Top 5%
+`reports/corr_mask.npy` is tracked with Git LFS to satisfy GitHub file-size limits.
 
----
+If cloning this repository, run:
 
-## 🔑 Key Resources
+```bash
+git lfs install
+git lfs pull
+```
 
-### Competition
-- **Kaggle Page**: https://kaggle.com/competitions/echoes-of-silenced-genes
-- **Discussion Forum**: [Kaggle discussions]
+## Reproducibility Tips
 
-### External Data
-- **DoRothEA**: https://github.com/saezlab/DoRothEA
-- **Replogle 2022**: https://doi.org/10.6084/m9.figshare.19397915
-- **STRING**: https://string-db.org
-- **MSigDB**: https://www.gsea-msigdb.org
+- Keep `sample_submission.csv` column order unchanged.
+- Keep training and baseline gene order aligned.
+- When changing configs, record LOO score and variance together.
+- Save generated submissions with explicit suffixes for traceability.
 
-### Community
-- **Virtual Cell Research Community**: [Discord]
-- **Myllia Biotechnology**: https://myllia.com
-
----
-
-## 📝 Documentation Summary
-
-| Category | Documents | Purpose |
-|----------|-----------|---------|
-| **Getting Started** | 2 | Quick launch, main plan |
-| **Comprehensive Guides** | 4 | Full strategy, metric, data, ensemble |
-| **Reference** | 6 | Specs, protocols, pipeline |
-| **Quality & Safety** | 2 | Risk control, submissions |
-| **Standards** | 4 | Code style, interfaces, data, metric |
-| **Tracking** | 3 | Summary, experiments, history, extended plan |
-| **Total** | **21** | Complete documentation set |
-
----
-
-## ✅ Status
-
-- ✅ **Phase 1 Complete**: Comprehensive documentation created
-- ⬜ **Phase 2 In Progress**: Implementation setup
-- ⬜ **Phase 3 Pending**: Model development
-- ⬜ **Phase 4 Pending**: Optimization and submission
-
----
-
-## 🎯 Next Steps
-
-1. **Read QUICK_START.md** for immediate action plan
-2. **Set up environment** following the quick start guide
-3. **Implement metric** (src/metrics/score.py) - CRITICAL FIRST STEP
-4. **Run baseline audit** to understand the data
-5. **Start with KNN model** for quick wins
-6. **Iterate and improve** using LOO validation
-
----
-
-## 📞 Support
-
-For questions or issues:
-- Review the relevant documentation above
-- Check Kaggle discussion forum
-- Join Virtual Cell Research Community Discord
-
----
-
-**Good luck with the competition! 🚀**
