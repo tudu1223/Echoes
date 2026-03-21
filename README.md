@@ -1,6 +1,6 @@
 # Echoes Core (Cleaned)
 
-> **Kaggle Competition**: [Myllia | Echoes of Silenced Genes: A Cell Challenge](https://www.kaggle.com/competitions/myllia-echoes-of-silenced-genes)  
+> **Kaggle Competition**: [Echoes of Silenced Genes](https://www.kaggle.com/competitions/echoes-of-silenced-genes)  
 > **Final Ranking**: 52nd place (Top 23%)
 
 ## Project Overview
