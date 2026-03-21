@@ -1,7 +1,22 @@
 # Echoes Core (Cleaned)
 
-Core training/inference subset for the Kaggle competition
-`Echoes of Silenced Genes`.
+> **Kaggle Competition**: [Myllia | Echoes of Silenced Genes: A Cell Challenge](https://www.kaggle.com/competitions/myllia-echoes-of-silenced-genes)  
+> **Final Ranking**: 52nd place (Top 23%)
+
+## Project Overview
+
+This project tackles the **Echoes of Silenced Genes** Kaggle competition, which focuses on predicting gene expression changes in cells after genetic perturbations. The challenge involves understanding how silencing specific genes affects the expression of other genes in the cellular network.
+
+The core task is to predict post-perturbation gene expression profiles given:
+- Baseline (unperturbed) gene expression vectors
+- Perturbation identifiers (which genes are silenced)
+- Prior knowledge about gene-gene relationships
+
+Our solution combines multiple approaches:
+- **Diffusion-based prediction**: Propagating expression changes through a gene interaction graph
+- **KNN-based prediction**: Leveraging similar perturbations from training data
+- **Transfer learning**: Using external knowledge from Replogle dataset
+- **Ensemble stacking**: Blending predictions with confidence gating
 
 This repository keeps only the files needed to:
 - run local validation (LOO),
